@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  go_router: ^17.3.0
   postgres: ^3.5.12
 
 dev_dependencies:

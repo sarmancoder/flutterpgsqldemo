@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutterpgsql/ConnSQL.dart';
-import 'package:flutterpgsql/ListOrders.dart';
+import 'package:flutterpgsql/utils/ConnSQL.dart';
+import 'package:flutterpgsql/pages/ListOrders.dart';
+import 'package:flutterpgsql/utils/router.dart';
 
 void main() {
   runApp(const MainApp());
@@ -11,35 +12,9 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Flutter sql demo'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.more_vert),
-              onPressed: () {
-                // Handle action
-              },
-            ),
-          ],
-        ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(8),
-          child: FutureBuilder<dynamic>(
-            future: connect(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
-                return ListOrders();
-              } else if (snapshot.hasError) {
-                return Text("${snapshot.error}");
-              }
-              return Center(child: CircularProgressIndicator());
-            },
-          ),
-        ),
-      ),
+      routerConfig: routeConfig
     );
   }
 

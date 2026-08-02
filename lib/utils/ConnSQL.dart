@@ -14,8 +14,11 @@ class DatabaseService {
   Connection get connection => _conn;
 
   /// Método estático para inicializar y/o obtener la instancia única
-  static Future<DatabaseService> getInstance() async {
+  static Future<DatabaseService> getInstance({String? password}) async {
     if (_instance == null) {
+      if (password == null) {
+        throw 'No password provided';
+      }
       final conn = await Connection.open(
         Endpoint(
           host: 'localhost',
