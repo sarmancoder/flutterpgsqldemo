@@ -38,7 +38,10 @@ class _LoginPageState extends State<LoginPage> {
                           hintText: 'Contraseña',
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.lock),
-                        )
+                        ),
+                        onFieldSubmitted: (value) {
+                          goToOrders(value);
+                        },
                       ),
                     ),
                   ],
@@ -46,8 +49,7 @@ class _LoginPageState extends State<LoginPage> {
                 ElevatedButton(
                   child: const Text('Acceder'),
                   onPressed: () async {
-                    await DatabaseService.getInstance(password: passwordController.text);
-                    context.push('/orders');
+                    goToOrders(passwordController.text);
                   },
                 )
               ],
@@ -56,5 +58,10 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  goToOrders(String password) async {
+    await DatabaseService.getInstance(password: password);
+    context.push('/orders');
   }
 }
