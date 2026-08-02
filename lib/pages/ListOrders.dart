@@ -15,6 +15,8 @@ class ListOrders extends StatefulWidget {
 class _ListOrdersState extends State<ListOrders> {
   bool loaded = false;
   Result? results;
+  int resultsCount = 0;
+  int maxPages = 0;
   int currentPage = 1;
 
   @override
@@ -25,7 +27,8 @@ class _ListOrdersState extends State<ListOrders> {
 
   initData({int page = 1}) async {
     final connection = await DatabaseService.getInstance();
-    final sqlString = """
+    final sqlString =
+        """
 select p.product_name, o.order_date, e.first_name, e.last_name
 from orders o
 JOIN employees e ON e.employee_id = o.employee_id
@@ -35,13 +38,20 @@ order by o.order_date desc
 OFFSET ${PAGE_SIZE * (page - 1)}
 LIMIT $PAGE_SIZE
 """;
-    print(sqlString);
     results = await connection.connection.execute(sqlString);
+    final sqlCountString = """
+select count(*)
+from orders o
+JOIN employees e ON e.employee_id = o.employee_id
+JOIN order_details od ON od.order_id = o.order_id
+JOIN products p ON p.product_id = od.product_id
+""";
+    final resultsQuery = await connection.connection.execute(sqlCountString);
+    resultsCount = resultsQuery.first[0] as int;
+    maxPages = (resultsCount / PAGE_SIZE).ceil();
     loaded = true;
     currentPage = page;
-    setState(() {
-      
-    });
+    setState(() {});
     print('cambniado a pagina ' + currentPage.toString());
   }
 
@@ -53,17 +63,19 @@ LIMIT $PAGE_SIZE
         child: Column(
           spacing: 20,
           children: [
-            Text('Listado de pedidos', style: Theme.of(context).textTheme.displayMedium),
-            if (!loaded) Text('Cargando datos')
+            Text(
+              'Listado de pedidos',
+              style: Theme.of(context).textTheme.displayMedium,
+            ),
+            if (!loaded)
+              Text('Cargando datos')
             else
               ListView.builder(
                 shrinkWrap: true,
                 itemCount: results!.length,
                 itemBuilder: (BuildContext context, int index) {
                   var itemMap = results![index].toColumnMap();
-                  return ListTile(
-                    title: Text(itemMap['product_name'])
-                  );
+                  return ListTile(title: Text(itemMap['product_name']));
                 },
               ),
             Row(
@@ -75,7 +87,14 @@ LIMIT $PAGE_SIZE
                     initData(page: max(1, currentPage - 1));
                   },
                 ),
-                Text(currentPage.toString()),
+                Row(
+                  spacing: 5,
+                  children: <Widget>[
+                    Text(currentPage.toString()),
+                    const Text('/'),
+                    Text(maxPages.toString()),
+                  ],
+                ),
                 ElevatedButton(
                   child: const Text('Siguiente'),
                   onPressed: () async {
@@ -83,7 +102,7 @@ LIMIT $PAGE_SIZE
                   },
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
